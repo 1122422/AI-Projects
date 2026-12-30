@@ -1,0 +1,22 @@
+# Python
+.venv/
+__pycache__/
+
+# Persoonlijke gegevens en logs
+*.db
+*.log
+
+# Losse backups
+*.backup*
+
+# Stemmodellen (groot)
+voices/
+
+# Lokale instellingen en geheimen
+.claude/settings.local.json
+.env
+
+*.wav
+Jarvis_Project_Vault/.obsidian/workspace.json
+
+.claude/

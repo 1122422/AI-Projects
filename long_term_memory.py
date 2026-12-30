@@ -1,0 +1,526 @@
+
+from datetime import datetime
+from pathlib import Path
+import re
+
+from obsidian import VAULT_PATH
+
+
+# ============================================================
+# CONFIGURATIE
+# ============================================================
+
+MEMORY_FILES = {
+    "projecten": "JARVIS-Geheugen/Projecten.md",
+    "techniek": "JARVIS-Geheugen/Technische-Kennis.md",
+    "voorkeuren": "JARVIS-Geheugen/Werkvoorkeuren.md",
+}
+
+KNOWLEDGE_FOLDER = "JARVIS-Geheugen/Kennis"
+
+CATEGORY_ALIASES = {
+    "project": "projecten",
+    "projecten": "projecten",
+    "projectinformatie": "projecten",
+    "technology": "techniek",
+    "technical": "techniek",
+    "techniek": "techniek",
+    "preference": "voorkeuren",
+    "preferences": "voorkeuren",
+    "voorkeur": "voorkeuren",
+    "voorkeuren": "voorkeuren",
+}
+
+TOPICS = {
+    "Python": r"(?<![\w\[])Python(?![\w\]])",
+    "Ollama": r"(?<![\w\[])Ollama(?![\w\]])",
+    "Obsidian": r"(?<![\w\[])Obsidian(?![\w\]])",
+    "gpt-oss-20b": r"(?<![\w\[])gpt-oss(?::20b|-20b)(?![\w\]])",
+    "FastAPI": r"(?<![\w\[])FastAPI(?![\w\]])",
+    "SQLite": r"(?<![\w\[])SQLite(?![\w\]])",
+}
+
+STOP_WORDS = {
+    "de", "het", "een", "en", "of", "in", "op", "aan",
+    "van", "voor", "met", "bij", "naar", "is", "zijn",
+    "was", "wordt", "worden", "dat", "dit", "die", "deze",
+    "hoe", "wat", "waar", "welke", "kan", "kunnen",
+    "ik", "mijn", "je", "jij", "we", "wij", "het",
+    "the", "a", "an", "and", "or", "of", "to", "for",
+    "with", "is", "are", "was", "were", "how", "what",
+    "which", "this", "that", "my", "your",
+}
+
+
+# ============================================================
+# ALGEMENE HULPFUNCTIES
+# ============================================================
+
+def safe_path(relative_path: str) -> Path:
+    """Voorkom dat bestanden buiten de Obsidian-vault worden benaderd."""
+
+    vault = VAULT_PATH.resolve()
+    path = (vault / relative_path).resolve()
+
+    if not path.is_relative_to(vault):
+        raise ValueError("Ongeldig geheugenpad.")
+
+    return path
+
+
+def current_timestamp() -> str:
+    return datetime.now().astimezone().strftime(
+        "%Y-%m-%d %H:%M"
+    )
+
+
+def normalize_text(value: str) -> str:
+    return " ".join(value.casefold().split())
+
+
+def tokenize(text: str) -> list:
+    """Verdeel tekst in bruikbare zoekwoorden."""
+
+    words = re.findall(
+        r"[^\W_]+(?:[-:][^\W_]+)*",
+        text.casefold(),
+        flags=re.UNICODE
+    )
+
+    return [
+        word for word in words
+        if word not in STOP_WORDS and len(word) > 1
+    ]
+
+
+def clean_link_title(title: str) -> str:
+    """Maak een veilige Obsidian-linktitel."""
+
+    title = str(title).strip()
+    title = title.replace("[", "").replace("]", "")
+    title = title.replace("\n", " ").replace("\r", " ")
+
+    if not title or len(title) > 150:
+        raise ValueError("Ongeldige titel voor Obsidian-link.")
+
+    return title
+
+
+# ============================================================
+# OBSIDIAN-LINKS
+# ============================================================
+
+def make_wikilinks(content: str) -> str:
+    """Maak links zonder bestaande Obsidian-links dubbel te maken."""
+
+    for name, pattern in TOPICS.items():
+        content = re.sub(
+            pattern,
+            lambda match: f"[[{name}]]",
+            content,
+            flags=re.IGNORECASE,
+        )
+
+    return content
+
+
+def extract_topic_content(content: str, topic: str) -> str:
+    """Haal alleen zinnen op die bij een specifiek onderwerp horen."""
+
+    pattern = TOPICS.get(topic)
+
+    if not pattern:
+        return ""
+
+    # Splits tekst op zinsgrenzen en regeleinden.
+    parts = re.split(
+        r"(?<=[.!?])\s+|[\r\n]+",
+        content
+    )
+
+    relevant_parts = []
+
+    for part in parts:
+        part = part.strip()
+
+        if not part:
+            continue
+
+        if re.search(pattern, part, flags=re.IGNORECASE):
+            relevant_parts.append(part)
+
+    # Verwijder dubbele zinnen.
+    unique_parts = list(dict.fromkeys(relevant_parts))
+
+    return "\n".join(unique_parts)
+
+
+
+def extract_wikilinks(content: str) -> list:
+    """Haal gekoppelde notitienamen uit Obsidian-links."""
+
+    matches = re.findall(
+        r"\[\[([^\]|#]+)",
+        content
+    )
+
+    return list(dict.fromkeys(
+        match.strip() for match in matches if match.strip()
+    ))
+
+
+# ============================================================
+# KENNISNOTITIES
+# ============================================================
+
+def create_knowledge_note(
+    topic: str,
+    source_title: str,
+    content: str = ""
+):
+    """Maak een kennisnotitie of vul deze veilig aan."""
+
+    topic = str(topic).strip()
+    source_title = clean_link_title(source_title)
+    content = make_wikilinks(str(content).strip())
+
+    if not topic or len(topic) > 80:
+        raise ValueError("Ongeldige onderwerpnaam.")
+
+    if topic.startswith(".") or "/" in topic or "\\" in topic:
+        raise ValueError("Ongeldige onderwerpnaam.")
+
+    filename = re.sub(
+        r'[<>:"/\\|?*]',
+        "",
+        topic
+    ).strip()
+
+    if not filename:
+        raise ValueError("Ongeldige onderwerpnaam.")
+
+    folder = safe_path(KNOWLEDGE_FOLDER)
+    folder.mkdir(parents=True, exist_ok=True)
+
+    path = safe_path(
+        f"{KNOWLEDGE_FOLDER}/{filename}.md"
+    )
+
+    if not path.exists():
+        existing = (
+            f"# {topic}\n\n"
+            "## Gerelateerd aan\n\n"
+            "## Aantekeningen\n"
+        )
+    else:
+        existing = path.read_text(encoding="utf-8")
+
+    source_link = f"- [[{source_title}]]"
+
+    if source_link.casefold() not in existing.casefold():
+        if "## Gerelateerd aan" not in existing:
+            existing += "\n## Gerelateerd aan\n"
+
+        existing = existing.replace(
+            "## Gerelateerd aan",
+            f"## Gerelateerd aan\n\n{source_link}",
+            1
+        )
+
+    if content and normalize_text(content) not in normalize_text(existing):
+
+        if "## Aantekeningen" not in existing:
+            existing += "\n## Aantekeningen\n"
+
+        existing += (
+            f"\n### Bijgewerkt: {current_timestamp()}\n\n"
+            f"{content}\n"
+        )
+
+    path.write_text(existing, encoding="utf-8")
+
+    return f"Kennisnotitie bijgewerkt: {filename}.md"
+
+
+# ============================================================
+# LANGETERMIJNGEHEUGEN OPSLAAN
+# ============================================================
+
+
+def save_memory(
+    category: str,
+    title: str,
+    content: str
+):
+    """Bewaar informatie en werk relevante kennisnotities bij."""
+
+    category = CATEGORY_ALIASES.get(
+        str(category).strip().lower(),
+        str(category).strip().lower()
+    )
+
+    title = str(title).strip()
+    content = str(content).strip()
+
+    if category not in MEMORY_FILES:
+        raise ValueError(
+            f"Onbekende geheugencategorie: {category}"
+        )
+
+    if not title or not content:
+        raise ValueError(
+            "Titel en inhoud mogen niet leeg zijn."
+        )
+
+    title = clean_link_title(title)
+
+    relative_path = MEMORY_FILES[category]
+    path = safe_path(relative_path)
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    if not path.exists():
+        path.write_text(
+            f"# {category.capitalize()}\n",
+            encoding="utf-8"
+        )
+
+    linked_content = make_wikilinks(content)
+    existing = path.read_text(encoding="utf-8")
+
+    # Voorkom dubbele informatie in het hoofdbestand.
+    if normalize_text(linked_content) in normalize_text(existing):
+        return (
+            f"Deze informatie staat al in {relative_path}. "
+            "Geen dubbele vermelding toegevoegd."
+        )
+
+    entry = (
+        f"\n## {title}\n"
+        f"*Opgeslagen: {current_timestamp()}*\n\n"
+        f"{linked_content}\n"
+    )
+
+    with path.open("a", encoding="utf-8") as file:
+        file.write(entry)
+
+    updated_notes = []
+
+    # Werk alleen kennisnotities bij waarvoor relevante zinnen bestaan.
+    for topic in TOPICS:
+
+        topic_content = extract_topic_content(
+            content,
+            topic
+        )
+
+        if not topic_content:
+            continue
+
+        topic_content = make_wikilinks(topic_content)
+
+        result = create_knowledge_note(
+            topic,
+            title,
+            topic_content
+        )
+
+        updated_notes.append(result)
+
+    result_text = " ".join(updated_notes)
+
+    return (
+        f"Geheugen opgeslagen in {relative_path}. "
+        f"{result_text}"
+    )
+
+
+# ============================================================
+# SLIM ZOEKEN
+# ============================================================
+
+def calculate_relevance(
+    query: str,
+    relative_path: str,
+    content: str
+):
+    """Bereken een eenvoudige relevantiescore."""
+
+    terms = list(dict.fromkeys(tokenize(query)))
+
+    if not terms:
+        return 0, []
+
+    score = 0
+    matched = []
+
+    path_lower = relative_path.casefold()
+    content_lower = content.casefold()
+
+    filename = Path(relative_path).stem.casefold()
+
+    for term in terms:
+
+        found = False
+
+        if term in filename:
+            score += 6
+            found = True
+
+        if term in path_lower:
+            score += 4
+            found = True
+
+        occurrences = content_lower.count(term)
+
+        if occurrences:
+            score += min(occurrences, 5) * 2
+            found = True
+
+        if found:
+            matched.append(term)
+
+    if query.casefold() in content_lower:
+        score += 10
+
+    return score, matched
+
+
+def search_memory(query: str):
+    """
+    Zoek in het volledige JARVIS-geheugen.
+
+    Zoekt op meerdere woorden, rangschikt resultaten
+    en voegt rechtstreeks gekoppelde kennisnotities toe.
+    """
+
+    query = str(query).strip()
+
+    if not query:
+        return []
+
+    terms = tokenize(query)
+
+    if not terms:
+        return []
+
+    root = safe_path("JARVIS-Geheugen")
+
+    if not root.is_dir():
+        return []
+
+    results = []
+    found_paths = set()
+
+    # --------------------------------------------------------
+    # FASE 1: Doorzoek alle Markdown-bestanden.
+    # --------------------------------------------------------
+
+    for path in root.rglob("*.md"):
+
+        if not path.is_file():
+            continue
+
+        resolved = path.resolve()
+
+        if not resolved.is_relative_to(VAULT_PATH.resolve()):
+            continue
+
+        try:
+            content = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            continue
+
+        relative_path = str(
+            path.relative_to(VAULT_PATH.resolve())
+        )
+
+        score, matched = calculate_relevance(
+            query,
+            relative_path,
+            content
+        )
+
+        if score <= 0:
+            continue
+
+        found_paths.add(resolved)
+
+        results.append({
+            "file": relative_path,
+            "content": content,
+            "score": score,
+            "matched_terms": matched,
+            "result_type": "direct"
+        })
+
+    # --------------------------------------------------------
+    # FASE 2: Zoek gekoppelde kennisnotities.
+    # --------------------------------------------------------
+
+    direct_results = sorted(
+        results,
+        key=lambda item: item["score"],
+        reverse=True
+    )
+
+    for result in direct_results[:5]:
+
+        links = extract_wikilinks(result["content"])
+
+        for link in links:
+
+            # Alleen veilige, eenvoudige notitienamen.
+            if (
+                not link
+                or "/" in link
+                or "\\" in link
+                or link.startswith(".")
+            ):
+                continue
+
+            linked_path = safe_path(
+                f"{KNOWLEDGE_FOLDER}/{link}.md"
+            )
+
+            if not linked_path.is_file():
+                continue
+
+            if linked_path.resolve() in found_paths:
+                continue
+
+            try:
+                linked_content = linked_path.read_text(
+                    encoding="utf-8"
+                )
+            except (OSError, UnicodeError):
+                continue
+
+            relative_path = str(
+                linked_path.relative_to(VAULT_PATH.resolve())
+            )
+
+            found_paths.add(linked_path.resolve())
+
+            results.append({
+                "file": relative_path,
+                "content": linked_content,
+                "score": 1,
+                "matched_terms": [],
+                "result_type": "related"
+            })
+
+    # --------------------------------------------------------
+    # FASE 3: Sorteer op relevantie.
+    # --------------------------------------------------------
+
+    results.sort(
+        key=lambda item: (
+            item["score"],
+            item["result_type"] == "direct"
+        ),
+        reverse=True
+    )
+
+    # Beperk het aantal resultaten.
+    return results[:10]

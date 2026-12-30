@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JARVIS | Personal AI</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app">
+
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-icon">J</div>
+            <div>
+                <h1>JARVIS</h1>
+                <span>PERSONAL AI SYSTEM</span>
+            </div>
+        </div>
+
+        <div class="system-status">
+            <span class="status-dot"></span>
+            <span id="connection-status">VERBINDING CONTROLEREN</span>
+        </div>
+    </header>
+
+    <main class="dashboard">
+
+        <section class="welcome">
+            <p class="eyebrow">PERSONAL ASSISTANT</p>
+            <h2>Goedendag.</h2>
+            <p>Waarmee kan ik je helpen?</p>
+        </section>
+
+        <section class="panel chat-panel">
+            <div class="panel-heading">
+                <h3>JARVIS CHAT</h3>
+                <span class="panel-label">LOCAL AI</span>
+            </div>
+
+            <div id="chat-messages" class="chat-messages">
+                <div class="message assistant-message">
+                    <div class="message-avatar">J</div>
+                    <div class="message-content">
+                        <strong>JARVIS</strong>
+                        <p>Systeem online. Waarmee kan ik je helpen?</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="jarvis-controls">
+                <div class="control-group">
+                    <span class="control-label">TAAL</span>
+                    <div class="language-buttons">
+                        <button id="lang-nl" class="language-button active" type="button">🇳🇱 NL</button>
+                        <button id="lang-en" class="language-button" type="button">🇬🇧 EN</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <span class="control-label">MICROFOON</span>
+                    <button id="mic-button" class="mic-button" type="button" aria-pressed="false">
+                        🎤 MICROFOON UIT
+                    </button>
+                    <span id="mic-status" class="control-status">Microfoon uitgeschakeld</span>
+                </div>
+
+                <div class="control-group">
+                    <span class="control-label">GESPROKEN ANTWOORDEN</span>
+                    <button id="voice-button" class="voice-button active" type="button" aria-pressed="true">
+                        🔊 STEM AAN
+                    </button>
+                </div>
+            </div>
+
+            <form id="chat-form" class="chat-input-area">
+                <input
+                    id="message-input"
+                    type="text"
+                    placeholder="Typ een bericht aan JARVIS..."
+                    autocomplete="off"
+                    required
+                >
+                <button id="send-button" type="submit">VERSTUUR</button>
+            </form>
+        </section>
+
+        <section class="panel project-panel">
+            <div class="panel-heading">
+                <h3>PROJECTEN</h3>
+                <span class="panel-label">SQLITE</span>
+            </div>
+            <div id="project-list">
+                <p class="muted">Projecten worden geladen...</p>
+            </div>
+        </section>
+
+        <section class="panel system-panel">
+            <div class="panel-heading">
+                <h3>SYSTEEMSTATUS</h3>
+                <span class="panel-label">LOCAL</span>
+            </div>
+
+            <div class="system-info">
+                <div>
+                    <span>JARVIS API</span>
+                    <strong id="api-status">Controleren...</strong>
+                </div>
+                <div>
+                    <span>AI MODEL</span>
+                    <strong>gpt-oss:20b</strong>
+                </div>
+                <div>
+                    <span>GEHEUGEN</span>
+                    <strong>SQLite + Obsidian</strong>
+                </div>
+                <div>
+                    <span>AI ENGINE</span>
+                    <strong>Ollama</strong>
+                </div>
+                <div>
+                    <span>SPRAAKTAAL</span>
+                    <strong id="language-status">Nederlands</strong>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        JARVIS PERSONAL AI SYSTEM
+        <span>LOCAL ENVIRONMENT</span>
+    </footer>
+
+</div>
+
+<script src="/static/script.js"></script>
+</body>
+</html>
