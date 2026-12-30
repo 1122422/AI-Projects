@@ -7,10 +7,14 @@ tags: [jarvis, plan, taken]
 Terug: [[JARVIS]] · Details: [[JARVIS Fouten]], [[JARVIS Risico's]]
 
 ## Prioriteiten
-- [ ] **0 Vangnet:** Git met `.gitignore`, `requirements.txt` uit `.venv` (nieuw)
+- [x] **0 Vangnet:** Git met `.gitignore`, `requirements.txt` uit `.venv` (nieuw)
   - [x] `.gitignore` in de projectmap (31-12)
-  - [ ] `pip freeze > requirements.txt`
-  - [ ] `git init`, `git status` controleren, commit "Beginstand"
+  - [x] `pip freeze > requirements.txt`
+  - [x] `git init`, `git add`, `git status` (geen `.venv` of `.db` erbij)
+  - [x] `*.wav` en `workspace.json` uitgesloten, commit "Beginstand" (`effb998`, 34 bestanden)
+- [ ] **GitHub:** private repo maken, pushen en aan Claude koppelen
+  - [x] `.claude/` uit Git gehaald vóór de eerste push (commit `4449ba5`)
+  - [ ] Sleutel in `.claude/settings.json` vernieuwen
 - [ ] **1 Spraak (kritiek):** status "microfoon openen" tot eerste blok, melding na 3 s zonder audio, opnemen op standaardfrequentie, spraak stoppen bij opname, invoer blokkeren (`desktop/main.py`). *Zit in de huidige code, nog testen met Beats.*
 - [ ] **2 Veiligheid:** bevestigingsknop voor elke schrijvende tool (`jarvis.py`, `tools.py`, `main.py`, webscript)
 - [ ] **3 Geheugenbugs:** geen links in URL's en code, dubbelcontrole per vermelding, zoeken op hele woorden (`long_term_memory.py`, `project_manager.py`)

@@ -20,6 +20,8 @@ graph TD
 ```
 
 ## Bijzonderheden
+- Projectmap: `C:\Users\Jamie\AI-Projects` (Git-repo); deze vault staat erin als `Jarvis_Project_Vault`.
+- Geen `piper_tts.py` in de Git-lijst van 31-12; herkomst van die import nog controleren.
 - `tts.py` wordt niet door de backend gebruikt; `jarvis.py` heeft eigen Piper-code.
 - `audio_devices.py`, `audio_probe.py` en `mic_test.py` zijn losse testscripts.
 - Details per bestand: [[JARVIS Code Backend]] en [[JARVIS Code Interface]].
