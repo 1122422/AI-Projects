@@ -26,7 +26,7 @@ graph TD
 - `tts.py` wordt niet door de backend gebruikt; `jarvis.py` heeft eigen Piper-code.
 - `audio_devices.py`, `audio_probe.py` en `mic_test.py` zijn losse testscripts.
 - Details per bestand: [[JARVIS Code Backend]] en [[JARVIS Code Interface]].
-- JARVIS gebruikt de vault `C:\Users\Jamie\JARVIS-Memory`, niet deze testvault.
+- JARVIS gebruikt de vault `C:\Users\Jamie\JARVIS-Memory`, niet deze projectvault.
 - Gespreksgeschiedenis staat in SQLite (`jarvis_memory.db`).
 - Webinterface: `templates/index.html`, `static/script.js`, `static/style.css`.
 - Startscript: `start_jarvis.bat`.
