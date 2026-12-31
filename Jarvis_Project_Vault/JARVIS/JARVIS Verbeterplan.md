@@ -12,8 +12,10 @@ Terug: [[JARVIS]] · Details: [[JARVIS Fouten]], [[JARVIS Risico's]]
   - [x] `pip freeze > requirements.txt`
   - [x] `git init`, `git add`, `git status` (geen `.venv` of `.db` erbij)
   - [x] `*.wav` en `workspace.json` uitgesloten, commit "Beginstand" (`effb998`, 34 bestanden)
-- [ ] **GitHub:** private repo maken, pushen en aan Claude koppelen
+- [x] **GitHub:** private repo maken, pushen en aan Claude koppelen
   - [x] `.claude/` uit Git gehaald vóór de eerste push (commit `4449ba5`)
+  - [x] Gepusht naar `1122422/AI-Projects` (branch `main`)
+  - [x] Claude toegang gegeven (31-12)
   - [ ] Sleutel in `.claude/settings.json` vernieuwen
 - [ ] **1 Spraak (kritiek):** status "microfoon openen" tot eerste blok, melding na 3 s zonder audio, opnemen op standaardfrequentie, spraak stoppen bij opname, invoer blokkeren (`desktop/main.py`). *Zit in de huidige code, nog testen met Beats.*
 - [ ] **2 Veiligheid:** bevestigingsknop voor elke schrijvende tool (`jarvis.py`, `tools.py`, `main.py`, webscript)

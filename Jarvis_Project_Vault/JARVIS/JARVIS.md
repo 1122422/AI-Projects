@@ -30,7 +30,7 @@ Spraakassistent: desktop (PySide6) en webinterface, FastAPI-backend `jarvis.py`,
 - Desktop start in het Engels; voor Nederlands klik je op **NL**.
 - Microfoon staat meteen aan (handsfree). JARVIS kan zonder toestemming notities en taken aanmaken, zie [[JARVIS Risico's]].
 - JARVIS gebruikt `C:\Users\Jamie\JARVIS-Memory` en leest deze testvault niet.
-- Nog open: bestaat er een eigen `piper_tts.py`? De code importeert `piper_tts`, het bestand is niet aangeleverd.
+- Opgelost: `piper_tts` komt uit het pakket `piper-tts==1.9.3`; er is geen eigen bestand nodig.
 
 ## Hoe er getest is
 - Kopie op Linux (Python 3.12, FastAPI 0.170.8), tijdelijke vault, nagebootst Ollama en microfoonstream.

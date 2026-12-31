@@ -12,7 +12,7 @@ Terug: [[JARVIS]] · Gevonden op 30-12-2026
 - Microfoonpunten hieronder zijn van 30-12 en grotendeels opgelost in de huidige `main.py`. Apparaatkeuze ontbreekt nog.
 - Backend, geheugen en webfouten hieronder zitten nog in de code.
 - Desktop herverbindt nu bij starten, maar merkt niet als de backend later uitvalt.
-- Te controleren: code importeert `piper_tts`, terwijl het pakket `piper-tts` normaal als `piper` wordt geïmporteerd. Is er een eigen `piper_tts.py`?
+- Gecontroleerd: `import piper_tts` klopt voor `piper-tts==1.9.3` (geen fout).
 
 ## Microfoon
 - Waarschijnlijke oorzaak van "Geen audio opgenomen": stoppen voordat de stream het eerste audioblok levert. Nagebootst met een trage stream. Bluetooth opent vaak traag en de interface zegt al "JARVIS LUISTERT" voordat de stream open is. Of dit bij de Beats speelt, moet op de pc blijken.
