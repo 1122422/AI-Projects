@@ -48,7 +48,7 @@ class ReactorWidget(QWidget):
 
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.update)
-        self.timer.start(16)
+        self.timer.start(100)
 
         self.setMinimumSize(260, 260)
         self.setAttribute(

@@ -1411,7 +1411,7 @@ class JarvisWindow(QMainWindow):
                         # zodat de Bluetooth-verbinding al actief is.
                         array(
                             "h",
-                            random.choices(range(-30, 31), k=silence_size // 2),
+                            random.choices(range(-3, 4), k=silence_size // 2),
                         ).tobytes()
                         + frames
                     )
