@@ -1,0 +1,45 @@
+import pytest
+
+from long_term_memory import (
+    make_wikilinks, save_memory, search_memory, create_knowledge_note,
+)
+from project_manager import create_project
+
+
+@pytest.mark.parametrize("text", [
+    "https://docs.python.org", "python main.py", "`import fastapi`",
+    "```\nimport sqlite\n```", "C:\\Python\\x.py", "ollama ps",
+    "ollama pull gpt-oss:20b", "[docs](https://x.nl/FastAPI)", "[[Python]]",
+])
+def test_no_links_in_code(text):
+    assert make_wikilinks(text) == text
+
+
+def test_link_in_normal_text():
+    assert make_wikilinks("Ik gebruik Python.") == "Ik gebruik [[Python]]."
+    assert make_wikilinks("Ollama draait gpt-oss:20b") == "[[Ollama]] draait [[gpt-oss-20b]]"
+
+
+def test_shorter_fact_is_not_a_duplicate(vault):
+    save_memory("techniek", "a", "Ik gebruik Python 3.13")
+    assert "al in" not in save_memory("techniek", "b", "Ik gebruik Python 3")
+    assert "al in" in save_memory("techniek", "c", "ik gebruik  python 3")
+    note = (vault / "JARVIS-Geheugen/Kennis/Python.md").read_text("utf-8")
+    assert "Ik gebruik [[Python]] 3\n" in note
+
+
+def test_multiline_duplicate(vault):
+    text = "Regel een.\n\n## Kop\n\nRegel twee."
+    save_memory("techniek", "a", text)
+    assert "al in" in save_memory("techniek", "b", text)
+
+
+def test_search_whole_words(vault):
+    save_memory("techniek", "Post", "Mijn email staat open")
+    assert search_memory("ai") == []
+    assert search_memory("email")
+
+
+def test_project_name_ignores_case(db):
+    assert create_project("JARVIS")["success"]
+    assert not create_project("jarvis")["success"]
