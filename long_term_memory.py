@@ -3,7 +3,7 @@ from datetime import datetime
 from pathlib import Path
 import re
 
-from obsidian import VAULT_PATH
+from obsidian import VAULT_PATH, backup_note
 
 
 # ============================================================
@@ -40,10 +40,16 @@ TOPICS = {
     "SQLite": r"(?<![\w\[])SQLite(?![\w\]])",
 }
 
+# Codeblokken: met ``` of ~~~, of vier spaties ingesprongen (geen lijstpunt).
+CODE_BLOCKS = (
+    r"```.*?(?:```|\Z)"
+    r"|~~~.*?(?:~~~|\Z)"
+    r"|(?m:^(?:[ ]{4}|\t)(?![ \t]*(?:[-*+]|\d+\.)[ \t])[^\n]*)"
+)
+
 # Stukken tekst waarin nooit links komen.
 PROTECTED = re.compile(
-    r"""
-    ```.*?(?:```|\Z)                      # codeblok
+    CODE_BLOCKS + r"""
     | `[^`\n]*`                           # code in de regel
     | \[\[[^\]]*\]\]                       # bestaande wikilink
     | \[[^\]\n]*\]\([^)\n]*\)              # Markdown-link
@@ -51,12 +57,13 @@ PROTECTED = re.compile(
     | \b[\w-]+\.(?:py|js|json|md|toml|ya?ml|db|txt|bat|exe)\b   # bestandsnaam
     | \b(?:python3?|sqlite3?|fastapi)[ \t]+-{1,2}\w\S*             # commando met optie
     | \bpython3?[ \t]+[\w.-]+\.py\b                              # python-script
+    | \b(?:pip3?|npm|winget|apt)[ \t]+(?:install|uninstall|show)\b[^\n.,;]*  # installeren
     | \bollama[ \t]+(?:ps|pull|run|list|serve)\b[^\n.,;]*         # ollama-commando
     """,
     re.VERBOSE | re.DOTALL | re.IGNORECASE,
 )
 
-FENCE = re.compile(r"```.*?(?:```|\Z)", re.DOTALL)
+FENCE = re.compile(CODE_BLOCKS, re.DOTALL)
 
 STOP_WORDS = {
     "de", "het", "een", "en", "of", "in", "op", "aan",
@@ -250,7 +257,9 @@ def create_knowledge_note(
         f"{KNOWLEDGE_FOLDER}/{filename}.md"
     )
 
-    if not path.exists():
+    is_new = not path.exists()
+
+    if is_new:
         existing = (
             f"# {topic}\n\n"
             "## Gerelateerd aan\n\n"
@@ -259,6 +268,7 @@ def create_knowledge_note(
     else:
         existing = path.read_text(encoding="utf-8")
 
+    original = existing
     source_link = f"- [[{source_title}]]"
 
     if source_link.casefold() not in existing.casefold():
@@ -280,6 +290,9 @@ def create_knowledge_note(
             f"\n### Bijgewerkt: {current_timestamp()}\n\n"
             f"{content}\n"
         )
+
+    if not is_new and existing != original:
+        backup_note(path)
 
     path.write_text(existing, encoding="utf-8")
 
@@ -323,7 +336,9 @@ def save_memory(
 
     path.parent.mkdir(parents=True, exist_ok=True)
 
-    if not path.exists():
+    is_new = not path.exists()
+
+    if is_new:
         path.write_text(
             f"# {category.capitalize()}\n",
             encoding="utf-8"
@@ -344,6 +359,9 @@ def save_memory(
         f"*Opgeslagen: {current_timestamp()}*\n\n"
         f"{linked_content}\n"
     )
+
+    if not is_new:
+        backup_note(path)
 
     with path.open("a", encoding="utf-8") as file:
         file.write(entry)

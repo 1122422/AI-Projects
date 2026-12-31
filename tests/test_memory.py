@@ -43,3 +43,30 @@ def test_search_whole_words(vault):
 def test_project_name_ignores_case(db):
     assert create_project("JARVIS")["success"]
     assert not create_project("jarvis")["success"]
+
+
+def test_memory_keeps_old_versions(vault):
+    save_memory("techniek", "a", "Ik gebruik Python")
+    main = vault / "JARVIS-Geheugen/Technische-Kennis.md"
+    note = vault / "JARVIS-Geheugen/Kennis/Python.md"
+    old = [main.read_bytes(), note.read_bytes()]
+
+    save_memory("techniek", "b", "Python is snel")
+    copies = [p.read_bytes() for p in (vault / ".backups").rglob("*.md")]
+
+    assert sorted(copies) == sorted(old)
+
+
+@pytest.mark.parametrize("text", [
+    "pip install fastapi",
+    "Code:\n\n    import fastapi",
+    "~~~\nimport sqlite\n~~~",
+])
+def test_no_links_in_commands(vault, text):
+    assert make_wikilinks(text) == text
+    save_memory("techniek", "c", text)
+    assert not (vault / "JARVIS-Geheugen/Kennis").exists()
+
+
+def test_indented_list_item_gets_link():
+    assert make_wikilinks("    - Python") == "    - [[Python]]"
