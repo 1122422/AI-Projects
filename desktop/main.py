@@ -540,7 +540,7 @@ class JarvisWindow(QMainWindow):
         )
 
         welcome_title = QLabel(
-            "Goedendag. Ik ben JARVIS."
+            "Goedendag, meneer."
         )
 
         welcome_title.setStyleSheet(
@@ -550,8 +550,8 @@ class JarvisWindow(QMainWindow):
         )
 
         welcome_text = QLabel(
-            "Je desktopassistent is verbonden met je lokale "
-            "AI-backend wanneer de server actief is."
+            "JARVIS staat tot uw dienst zodra de lokale "
+            "AI-backend actief is."
         )
 
         welcome_text.setObjectName("Muted")
