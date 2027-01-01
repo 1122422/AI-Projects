@@ -14,7 +14,7 @@ Terug: [[JARVIS]] · Stand van 30-12-2026, aangevuld op 31-12
 | Taalkeuze NL/EN | Aanwezig; desktop start in EN, web in NL |
 | Spraakuitvoer met Piper | Aanwezig; niet getest |
 | Gespreksgeschiedenis (SQLite) | Werkt, maar zonder aparte gesprekken |
-| Langetermijngeheugen in Obsidian | Gedeeltelijk: opslaan en zoeken, niet wijzigen of wissen |
+| Langetermijngeheugen in Obsidian | Gedeeltelijk: opslaan en zoeken. Sinds 1-1-2027 (nog niet getest op de pc): ook wijzigen en op verzoek verwijderen, met kopie in `.backups` |
 | Projecten en taken | Werkt; geen verwijderen (bewust) |
 | Orb en statusweergave | Aanwezig |
 | Zijbalk (Dashboard, Chat, Projecten, enz.) | Knoppen doen niets |

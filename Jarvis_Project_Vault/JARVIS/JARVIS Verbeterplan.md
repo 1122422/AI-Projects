@@ -17,9 +17,14 @@ Terug: [[JARVIS]] · Details: [[JARVIS Fouten]], [[JARVIS Risico's]]
   - [x] Gepusht naar `1122422/AI-Projects` (branch `main`)
   - [x] Claude toegang gegeven (31-12)
   - [ ] Sleutel in `.claude/settings.json` vernieuwen
-- [ ] **1 Spraak (kritiek):** status "microfoon openen" tot eerste blok, melding na 3 s zonder audio, opnemen op standaardfrequentie, spraak stoppen bij opname, invoer blokkeren (`desktop/main.py`). *Microfoonfix werkt (bevestigd door Jamie, 31-12). Haperende stem opgelost: de animatie tekende te vaak (`self.timer.start(33)` in `desktop/reactor.py`, was 16). Snelheid: nu een paar seconden. Open: opstartgeluidje vóór het eerste woord (ruis in `handle_speech`, `desktop/main.py`: probeer `range(-3, 4)`).*
-- [ ] **2 Veiligheid:** bevestigingsknop voor elke schrijvende tool (`jarvis.py`, `tools.py`, `main.py`, webscript)
-- [ ] **3 Geheugenbugs:** geen links in URL's en code, dubbelcontrole per vermelding, zoeken op hele woorden (`long_term_memory.py`, `project_manager.py`)
+- [ ] **1 Spraak (kritiek):** status "microfoon openen" tot eerste blok, melding na 3 s zonder audio, opnemen op standaardfrequentie, spraak stoppen bij opname, invoer blokkeren (`desktop/main.py`). *Microfoonfix werkt (bevestigd door Jamie, 31-12). Haperende stem opgelost: de animatie tekende te vaak (`self.timer.start` in `desktop/reactor.py`, was 16; bij 33 en 50 kwam hapering terug, daarna op 100 gezet en hapering weg; oorzaak niet helemaal zeker). Snelheid: nu een paar seconden. Open: opstartgeluidje vóór het eerste woord (ruis in `handle_speech`, `desktop/main.py`: probeer `range(-3, 4)`).*
+- [ ] **2 Vrij geheugen** (besloten 31-12): JARVIS maakt en wijzigt zelf notities in `JARVIS-Memory`, bewaart oude versies, verwijdert alleen op verzoek. Projecten en taken zonder vragen. Plan: `docs/superpowers/plans/2026-12-31-vrij-geheugen.md`, branch `vrij-geheugen`
+  - [x] Gebouwd op de branch (1-1-2027), tests slagen
+  - [x] Samengevoegd met `main` (1-1-2027, commit `b1f73a7`)
+  - [ ] Testen op de pc met Ollama
+  - [ ] Later: bevestigingsknop, samen met de eerste functie voor bestanden of pc-bediening; alleen bij acties die JARVIS zelf bedenkt, niet bij een directe opdracht
+- [ ] **3 Geheugenbugs:** geen links in URL's en code, dubbelcontrole per vermelding, zoeken op hele woorden (`long_term_memory.py`, `project_manager.py`). *Opgelost en in `main` (1-1-2027); nog niet getest op de pc.*
+  - [ ] Keuze maken: de microfoon staat altijd aan, dus een zin van iemand anders kan als opdracht tellen. Bijvoorbeeld: spraak telt alleen met "JARVIS" erin
 - [ ] **4 Stabiliteit:** vaste paden, taal als apart veld, duidelijke fouten, tools in achtergrondthread, logging (`jarvis.py`, `memory.py`, `main.py`)
 - [ ] **5 AI-integratie:** `num_ctx` instellen, leeg antwoord afvangen, later streaming (`jarvis.py`)
 - [ ] **6 Interface:** orb blijft na sluiten, herverbinden, schaalbare indeling (`main.py`, `reactor.py`)

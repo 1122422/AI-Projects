@@ -499,7 +499,7 @@ class JarvisWindow(QMainWindow):
             25, 22, 25, 22
         )
 
-        content_layout.setSpacing(16)
+        content_layout.setSpacing(33)
 
         # HEADER
 
