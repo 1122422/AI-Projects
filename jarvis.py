@@ -140,7 +140,7 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "save_memory",
-            "description": "Bewaar nuttige, duurzame en niet-gevoelige informatie.",
+            "description": "Bewaar een feit, of vervang het door dezelfde onderwerptitel opnieuw te gebruiken. Alleen niet-gevoelige informatie.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -278,8 +278,10 @@ Je werkt lokaal via Ollama met gpt-oss:20b.
 OBSIDIAN:
 - De notities zijn jouw eigen geheugen. Bekijk, lees, maak en werk ze bij met de tools.
 - Onthoud en werk notities uit jezelf bij, zonder om toestemming te vragen.
-- Verandert iets dat al bewaard is, zoek het dan met search_memory en pas die
-  notitie aan met update_note. Gebruik daarvoor niet save_memory.
+- Feiten over de gebruiker of zijn projecten bewaar je met save_memory. Verandert
+  zo'n feit, gebruik dan weer save_memory met een titel die alleen het onderwerp
+  noemt, zoals "Python version". Dat vervangt het oude feit.
+- update_note is alleen voor losse notities die al bestaan.
 - Lees een notitie voordat je haar bijwerkt en behoud wat nog klopt.
 - Voer een directe opdracht meteen uit, zonder om bevestiging te vragen.
 - Verwijder een notitie alleen als de gebruiker daarom vraagt.
