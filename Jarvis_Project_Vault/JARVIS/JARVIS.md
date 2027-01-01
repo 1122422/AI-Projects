@@ -32,6 +32,12 @@ Spraakassistent: desktop (PySide6) en webinterface, FastAPI-backend `jarvis.py`,
 - JARVIS gebruikt `C:\Users\Jamie\JARVIS-Memory` en leest deze projectvault niet.
 - Opgelost: `piper_tts` komt uit het pakket `piper-tts==1.9.3`; er is geen eigen bestand nodig.
 
+## Gedrag als in de films (01-01-2027)
+- Aanspreekvorm "meneer" / "sir", nooit de voornaam. Stijl: kalme Britse butler met droge humor.
+- Aangepast: `jarvis.py` (`SYSTEM_PROMPT` en huidige tijd), `desktop/main.py`, `templates/index.html`, `static/script.js`.
+- [ ] Aangepaste bestanden in `C:\Users\Jamie\AI-Projects` zetten
+- [ ] Testen met Ollama en de Piper-stem
+
 ## Hoe er getest is
 - Kopie op Linux (Python 3.12, FastAPI 0.170.8), tijdelijke vault, nagebootst Ollama en microfoonstream.
 - Niet getest: Beats, echte spraakherkenning, Ollama, Piper-stem, webinterface.
