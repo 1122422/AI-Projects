@@ -9,6 +9,7 @@ import httpx
 from config import WEATHER_CITY
 from long_term_memory import memory_titles
 from project_manager import list_tasks
+from translate import to_english
 
 # Weercodes van Open-Meteo (WMO).
 WEATHER_CODES = {
@@ -54,10 +55,9 @@ def greeting(now: datetime | None = None) -> str:
         ])
     else:
         count = "one open task" if len(tasks) == 1 else f"{len(tasks)} open tasks"
-        rest = (
-            f"All systems are online. You have {count}; "
-            f"first on the list is {tasks[0]['title']}."
-        )
+        rest = f"All systems are online. You have {count}"
+        title = to_english(tasks[0]["title"])
+        rest += f"; first on the list is {title}." if title else "."
 
     return f"{opening} It is {now:%H:%M}. {rest}"
 
@@ -65,6 +65,7 @@ def greeting(now: datetime | None = None) -> str:
 def get_briefing() -> dict:
     disk = shutil.disk_usage(".")
     return {
+        "instruction": "Translate all task and project names into English.",
         "time": datetime.now().strftime("%A %d %B, %H:%M"),
         "open_tasks": [
             {key: t[key] for key in ("title", "project_name", "status", "deadline")}

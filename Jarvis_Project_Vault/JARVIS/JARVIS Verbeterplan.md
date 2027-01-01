@@ -37,6 +37,7 @@ Terug: [[JARVIS]] · Details: [[JARVIS Fouten]], [[JARVIS Risico's]]
 - [x] Begroeting bij het opstarten, briefing en weer (`extras.py`, Open-Meteo, online)
 - [x] Gesprekgeschiedenis alleen van de laatste 3 uur
 - [ ] Testen op de pc: stem, begroeting, "brief me", weer
+- [x] Uitspraak van afkortingen, symbolen en bestandsnamen; Nederlandse titels worden vertaald (`translate.py`)
 - [ ] Daarna samenvoegen met `main`
 - [ ] Later: per zin voorlezen (sneller eerste geluid), "one moment, sir" bij traag werk, timers
 

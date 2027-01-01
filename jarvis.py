@@ -525,7 +525,7 @@ async def get_greeting():
     if not GREETING:
         return {"reply": ""}
 
-    reply = greeting()
+    reply = await run_in_threadpool(greeting)
     await save_message("assistant", reply)
 
     return {"reply": reply}
