@@ -3,7 +3,7 @@ from datetime import datetime
 from pathlib import Path
 import re
 
-from obsidian import VAULT_PATH
+from obsidian import VAULT_PATH, backup_note
 
 
 # ============================================================
@@ -39,6 +39,31 @@ TOPICS = {
     "FastAPI": r"(?<![\w\[])FastAPI(?![\w\]])",
     "SQLite": r"(?<![\w\[])SQLite(?![\w\]])",
 }
+
+# Codeblokken: met ``` of ~~~, of vier spaties ingesprongen (geen lijstpunt).
+CODE_BLOCKS = (
+    r"```.*?(?:```|\Z)"
+    r"|~~~.*?(?:~~~|\Z)"
+    r"|(?m:^(?:[ ]{4}|\t)(?![ \t]*(?:[-*+]|\d+\.)[ \t])[^\n]*)"
+)
+
+# Stukken tekst waarin nooit links komen.
+PROTECTED = re.compile(
+    CODE_BLOCKS + r"""
+    | `[^`\n]*`                           # code in de regel
+    | \[\[[^\]]*\]\]                       # bestaande wikilink
+    | \[[^\]\n]*\]\([^)\n]*\)              # Markdown-link
+    | \S*[\\/]\S*                          # URL of pad
+    | \b[\w-]+\.(?:py|js|json|md|toml|ya?ml|db|txt|bat|exe)\b   # bestandsnaam
+    | \b(?:python3?|sqlite3?|fastapi)[ \t]+-{1,2}\w\S*             # commando met optie
+    | \bpython3?[ \t]+[\w.-]+\.py\b                              # python-script
+    | \b(?:pip3?|npm|winget|apt)[ \t]+(?:install|uninstall|show)\b[^\n.,;]*  # installeren
+    | \bollama[ \t]+(?:ps|pull|run|list|serve)\b[^\n.,;]*         # ollama-commando
+    """,
+    re.VERBOSE | re.DOTALL | re.IGNORECASE,
+)
+
+FENCE = re.compile(CODE_BLOCKS, re.DOTALL)
 
 STOP_WORDS = {
     "de", "het", "een", "en", "of", "in", "op", "aan",
@@ -111,8 +136,22 @@ def clean_link_title(title: str) -> str:
 # ============================================================
 
 def make_wikilinks(content: str) -> str:
-    """Maak links zonder bestaande Obsidian-links dubbel te maken."""
+    """Maak links, maar niet in code, URL's, paden of bestaande links."""
 
+    pieces = []
+    position = 0
+
+    for protected in PROTECTED.finditer(content):
+        pieces.append(link_topics(content[position:protected.start()]))
+        pieces.append(protected.group())
+        position = protected.end()
+
+    pieces.append(link_topics(content[position:]))
+
+    return "".join(pieces)
+
+
+def link_topics(content: str) -> str:
     for name, pattern in TOPICS.items():
         content = re.sub(
             pattern,
@@ -135,7 +174,7 @@ def extract_topic_content(content: str, topic: str) -> str:
     # Splits tekst op zinsgrenzen en regeleinden.
     parts = re.split(
         r"(?<=[.!?])\s+|[\r\n]+",
-        content
+        FENCE.sub("", content)
     )
 
     relevant_parts = []
@@ -146,7 +185,8 @@ def extract_topic_content(content: str, topic: str) -> str:
         if not part:
             continue
 
-        if re.search(pattern, part, flags=re.IGNORECASE):
+        if re.search(pattern, PROTECTED.sub(" ", part), flags=re.IGNORECASE)\
+                or f"[[{topic}]]".casefold() in part.casefold():
             relevant_parts.append(part)
 
     # Verwijder dubbele zinnen.
@@ -167,6 +207,17 @@ def extract_wikilinks(content: str) -> list:
     return list(dict.fromkeys(
         match.strip() for match in matches if match.strip()
     ))
+
+
+def comparable(text: str) -> str:
+    return normalize_text(text.replace("[[", "").replace("]]", ""))
+
+
+def has_entry(existing: str, header: str, content: str) -> bool:
+    """Staat precies deze inhoud al als losse vermelding in de notitie?"""
+    entries = re.split(header, existing, flags=re.MULTILINE)[1:]
+
+    return comparable(content) in (comparable(entry) for entry in entries)
 
 
 # ============================================================
@@ -206,7 +257,9 @@ def create_knowledge_note(
         f"{KNOWLEDGE_FOLDER}/{filename}.md"
     )
 
-    if not path.exists():
+    is_new = not path.exists()
+
+    if is_new:
         existing = (
             f"# {topic}\n\n"
             "## Gerelateerd aan\n\n"
@@ -215,6 +268,7 @@ def create_knowledge_note(
     else:
         existing = path.read_text(encoding="utf-8")
 
+    original = existing
     source_link = f"- [[{source_title}]]"
 
     if source_link.casefold() not in existing.casefold():
@@ -227,7 +281,7 @@ def create_knowledge_note(
             1
         )
 
-    if content and normalize_text(content) not in normalize_text(existing):
+    if content and not has_entry(existing, r"^### Bijgewerkt: .*$", content):
 
         if "## Aantekeningen" not in existing:
             existing += "\n## Aantekeningen\n"
@@ -236,6 +290,9 @@ def create_knowledge_note(
             f"\n### Bijgewerkt: {current_timestamp()}\n\n"
             f"{content}\n"
         )
+
+    if not is_new and existing != original:
+        backup_note(path)
 
     path.write_text(existing, encoding="utf-8")
 
@@ -279,7 +336,9 @@ def save_memory(
 
     path.parent.mkdir(parents=True, exist_ok=True)
 
-    if not path.exists():
+    is_new = not path.exists()
+
+    if is_new:
         path.write_text(
             f"# {category.capitalize()}\n",
             encoding="utf-8"
@@ -289,7 +348,7 @@ def save_memory(
     existing = path.read_text(encoding="utf-8")
 
     # Voorkom dubbele informatie in het hoofdbestand.
-    if normalize_text(linked_content) in normalize_text(existing):
+    if has_entry(existing, r"^## .*\n\*Opgeslagen: .*\*$", linked_content):
         return (
             f"Deze informatie staat al in {relative_path}. "
             "Geen dubbele vermelding toegevoegd."
@@ -300,6 +359,9 @@ def save_memory(
         f"*Opgeslagen: {current_timestamp()}*\n\n"
         f"{linked_content}\n"
     )
+
+    if not is_new:
+        backup_note(path)
 
     with path.open("a", encoding="utf-8") as file:
         file.write(entry)
@@ -339,6 +401,13 @@ def save_memory(
 # SLIM ZOEKEN
 # ============================================================
 
+def count_word(word: str, text: str) -> int:
+    """Tel alleen hele woorden."""
+    pattern = rf"(?<![^\W_]){re.escape(word)}(?![^\W_])"
+
+    return len(re.findall(pattern, text))
+
+
 def calculate_relevance(
     query: str,
     relative_path: str,
@@ -363,15 +432,15 @@ def calculate_relevance(
 
         found = False
 
-        if term in filename:
+        if count_word(term, filename):
             score += 6
             found = True
 
-        if term in path_lower:
+        if count_word(term, path_lower):
             score += 4
             found = True
 
-        occurrences = content_lower.count(term)
+        occurrences = count_word(term, content_lower)
 
         if occurrences:
             score += min(occurrences, 5) * 2
@@ -380,7 +449,7 @@ def calculate_relevance(
         if found:
             matched.append(term)
 
-    if query.casefold() in content_lower:
+    if count_word(query.casefold(), content_lower):
         score += 10
 
     return score, matched

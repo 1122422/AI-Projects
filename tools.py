@@ -1,5 +1,12 @@
 
-from obsidian import list_notes, read_note, create_note
+from obsidian import (
+    list_notes,
+    read_note,
+    create_note,
+    update_note,
+    delete_note,
+    may_delete,
+)
 from long_term_memory import save_memory, search_memory
 
 from project_manager import (
@@ -12,7 +19,7 @@ from project_manager import (
 )
 
 
-def execute_tool(tool_name: str, arguments: dict):
+def execute_tool(tool_name: str, arguments: dict, user_message: str = ""):
     """Voer een toegestane JARVIS-tool uit."""
 
     arguments = arguments or {}
@@ -32,6 +39,20 @@ def execute_tool(tool_name: str, arguments: dict):
             arguments["name"],
             arguments["content"]
         )
+
+    if tool_name == "update_note":
+        return update_note(
+            arguments["name"],
+            arguments["content"]
+        )
+
+    if tool_name == "delete_note":
+        if not may_delete(user_message):
+            raise PermissionError(
+                "De gebruiker vroeg niet om verwijderen. "
+                "Vraag hem te zeggen: verwijder de notitie, met de naam."
+            )
+        return delete_note(arguments["name"])
 
     # --------------------------------------------------------
     # LANGETERMIJNGEHEUGEN

@@ -83,6 +83,15 @@ def create_project(name: str, description: str = ""):
     if len(description) > 5000:
         raise ValueError("Projectbeschrijving is te lang.")
 
+    with get_connection() as connection:
+        names = connection.execute("SELECT name FROM projects").fetchall()
+
+    if any(row["name"].casefold() == name.casefold() for row in names):
+        return {
+            "success": False,
+            "message": f"Project '{name}' bestaat al."
+        }
+
     try:
         with get_connection() as connection:
             cursor = connection.execute(

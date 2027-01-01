@@ -110,6 +110,35 @@ TOOLS = [
     {
         "type": "function",
         "function": {
+            "name": "update_note",
+            "description": "Vervang de volledige inhoud van een bestaande notitie. Lees de notitie eerst. De oude versie blijft bewaard.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string"},
+                    "content": {"type": "string"},
+                },
+                "required": ["name", "content"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "delete_note",
+            "description": "Verwijder een notitie. Alleen als de gebruiker daar in dit bericht om vraagt.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string"},
+                },
+                "required": ["name"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "save_memory",
             "description": "Bewaar nuttige, duurzame en niet-gevoelige informatie.",
             "parameters": {
@@ -247,9 +276,12 @@ Je bent JARVIS, een behulpzame persoonlijke AI-assistent.
 Je werkt lokaal via Ollama met gpt-oss:20b.
 
 OBSIDIAN:
-- Bekijk, lees en maak notities met de beschikbare tools.
+- De notities zijn jouw eigen geheugen. Bekijk, lees, maak en werk ze bij met de tools.
+- Onthoud en werk notities uit jezelf bij, zonder om toestemming te vragen.
+- Lees een notitie voordat je haar bijwerkt en behoud wat nog klopt.
+- Voer een directe opdracht meteen uit, zonder om bevestiging te vragen.
+- Verwijder een notitie alleen als de gebruiker daarom vraagt.
 - Verzin nooit de inhoud van een notitie.
-- Overschrijf of verwijder nooit bestaande notities.
 
 LANGETERMIJNGEHEUGEN:
 - Gebruik search_memory bij vragen over eerdere projecten,
@@ -698,6 +730,7 @@ async def chat(request: ChatRequest):
                         result = execute_tool(
                             name,
                             arguments,
+                            request.message,
                         )
 
                         result_text = json.dumps(
