@@ -9,6 +9,7 @@ from obsidian import (
     delete_note,
     may_delete,
 )
+from extras import get_briefing, get_weather
 from long_term_memory import (
     save_memory,
     search_memory,
@@ -68,6 +69,16 @@ def execute_tool(tool_name: str, arguments: dict, user_message: str = ""):
     """Voer een toegestane JARVIS-tool uit."""
 
     arguments = arguments or {}
+
+    # --------------------------------------------------------
+    # BRIEFING EN WEER
+    # --------------------------------------------------------
+
+    if tool_name == "get_briefing":
+        return get_briefing()
+
+    if tool_name == "get_weather":
+        return get_weather(arguments.get("city", ""))
 
     # --------------------------------------------------------
     # OBSIDIAN

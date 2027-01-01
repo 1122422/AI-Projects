@@ -32,6 +32,8 @@ Spraakassistent: desktop (PySide6) en webinterface, FastAPI-backend `jarvis.py`,
 - JARVIS gebruikt `C:\Users\Jamie\JARVIS-Memory` en leest deze projectvault niet.
 - Opgelost: `piper_tts` komt uit het pakket `piper-tts==1.9.3`; er is geen eigen bestand nodig.
 
+- 1-1-2027: op branch `english-jarvis` luistert en praat JARVIS alleen Engels, zie [[JARVIS Verbeterplan]].
+
 ## Hoe er getest is
 - Kopie op Linux (Python 3.12, FastAPI 0.170.8), tijdelijke vault, nagebootst Ollama en microfoonstream.
 - Niet getest: Beats, echte spraakherkenning, Ollama, Piper-stem, webinterface.

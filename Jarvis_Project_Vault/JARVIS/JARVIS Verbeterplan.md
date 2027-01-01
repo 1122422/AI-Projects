@@ -31,6 +31,15 @@ Terug: [[JARVIS]] · Details: [[JARVIS Fouten]], [[JARVIS Risico's]]
 - [ ] **7 Geheugenbeheer:** bekijken, wijzigen, wissen; aparte gesprekken (geheugenmodules, `main.py`)
 - [ ] **8 Nieuwe functies:** apparaatkeuze, werkende zijbalk, bestanden zoeken en lezen met toestemming
 
+## Engelse JARVIS (1-1-2027, branch `english-jarvis`)
+- [x] Alleen Engels (`ENGLISH_ONLY` in `config.py`), nieuw karakter in `persona.py`
+- [x] Stem iets vlotter met licht filmeffect (`voice_effects.py`)
+- [x] Begroeting bij het opstarten, briefing en weer (`extras.py`, Open-Meteo, online)
+- [x] Gesprekgeschiedenis alleen van de laatste 3 uur
+- [ ] Testen op de pc: stem, begroeting, "brief me", weer
+- [ ] Daarna samenvoegen met `main`
+- [ ] Later: per zin voorlezen (sneller eerste geluid), "one moment, sir" bij traag werk, timers
+
 ## Testen op de pc (microfoonfix)
 - [ ] Direct na start stoppen
 - [ ] Een zin van 5 seconden

@@ -54,6 +54,10 @@ from PySide6.QtWidgets import (
 
 from reactor import ReactorWidget
 
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+
+from config import ENGLISH_ONLY
+
 
 API = "http://127.0.0.1:8000"
 
@@ -381,6 +385,7 @@ class JarvisWindow(QMainWindow):
         self.recorder = None
         self.stt_request_active = False
         self.speech_reply = None
+        self.greeted = False
 
         self.network = QNetworkAccessManager(self)
 
@@ -685,6 +690,10 @@ class JarvisWindow(QMainWindow):
 
         chat_layout.addLayout(language_layout)
 
+        if ENGLISH_ONLY:
+            for widget in (language_label, self.nl_button, self.en_button):
+                widget.hide()
+
         # BERICHTINVOER
 
         input_layout = QHBoxLayout()
@@ -960,6 +969,8 @@ class JarvisWindow(QMainWindow):
                     "color: #39e6a1;"
                 )
 
+                self.request_greeting()
+
             except Exception:
 
                 self.connection.setText(
@@ -979,6 +990,46 @@ class JarvisWindow(QMainWindow):
             QTimer.singleShot(3000, self.check_backend)
 
         reply.deleteLater()
+
+    # =====================================================
+    # BEGROETING
+    # =====================================================
+
+    def request_greeting(self):
+
+        if self.greeted:
+            return
+
+        self.greeted = True
+
+        reply = self.network.get(
+            QNetworkRequest(QUrl(API + "/greeting"))
+        )
+
+        reply.finished.connect(
+            lambda r=reply: self.handle_greeting(r)
+        )
+
+    def handle_greeting(self, reply):
+
+        ok = reply.error() == QNetworkReply.NetworkError.NoError
+        raw = bytes(reply.readAll()) if ok else b""
+        reply.deleteLater()
+
+        # Niet door een lopende vraag heen praten.
+        if not raw or self.waiting_for_reply or self.stt_request_active:
+            return
+
+        answer = json.loads(raw.decode("utf-8")).get("reply", "")
+
+        if not answer:
+            return
+
+        self.add_message("JARVIS", answer, "#39e6a1")
+
+        if self.voice_enabled:
+            self.stop_listening()
+            self.request_speech(answer)
 
     # =====================================================
     # BERICHT VERSTUREN
@@ -1014,7 +1065,11 @@ class JarvisWindow(QMainWindow):
             "JARVIS DENKT",
         )
 
-        if self.current_language == "en":
+        if ENGLISH_ONLY:
+
+            message_to_send = message
+
+        elif self.current_language == "en":
 
             message_to_send = (
                 "Answer in English. " + message

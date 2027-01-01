@@ -1,0 +1,46 @@
+from datetime import datetime
+
+import numpy as np
+import pytest
+
+import extras
+from persona import build_system_prompt
+from tools import execute_tool
+from voice_effects import clean_for_speech, jarvis_effect
+
+
+def test_prompt_has_time_and_titles():
+    prompt = build_system_prompt(["Python version"], datetime(2027, 1, 1, 3, 5))
+    assert "Friday 01 January 2027, 03:05" in prompt
+    assert "Python version" in prompt
+
+
+def test_clean_for_speech():
+    text = "**Done**, sir. See [[JARVIS|the index]] or https://a.b/c ✅"
+    assert clean_for_speech(text) == "Done, sir. See the index or the link on your screen"
+
+
+def test_effect_keeps_peak_and_adds_short_tail():
+    tone = (np.sin(np.linspace(0, 2000, 22050)) * 20000).astype(np.int16)
+    out = jarvis_effect(tone, 22050)
+    assert out.dtype == np.int16
+    assert out.size == tone.size + int(22050 * 0.018)
+    assert abs(int(np.abs(out).max()) - int(np.abs(tone).max())) <= 1
+    assert jarvis_effect(np.zeros(100, np.int16), 22050).max() == 0
+
+
+def test_greeting_without_and_with_tasks(db, monkeypatch):
+    noon = datetime(2027, 1, 1, 12, 20)
+    assert extras.greeting(noon).startswith("Good afternoon, sir. It is 12:20.")
+    monkeypatch.setattr(extras, "list_tasks", lambda: [
+        {"title": "Later", "status": "bezig", "deadline": None},
+        {"title": "Report", "status": "te_doen", "deadline": "2027-01-05"},
+        {"title": "Done", "status": "afgerond", "deadline": "2027-01-01"},
+    ])
+    assert "2 open tasks; first on the list is Report." in extras.greeting(noon)
+
+
+def test_weather_needs_city(monkeypatch):
+    monkeypatch.setattr(extras, "WEATHER_CITY", "")
+    with pytest.raises(ValueError, match="which city"):
+        execute_tool("get_weather", {})

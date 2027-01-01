@@ -15,7 +15,7 @@ const nlButton = document.getElementById("lang-nl");
 const enButton = document.getElementById("lang-en");
 const languageStatus = document.getElementById("language-status");
 
-let currentLanguage = "nl-NL";
+let currentLanguage = "en-US";
 let microphoneEnabled = false;
 let voiceEnabled = true;
 let recognition = null;

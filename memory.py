@@ -26,16 +26,17 @@ async def save_message(role: str, content: str):
         await db.commit()
 
 
-async def get_recent_messages(limit: int = 10):
+async def get_recent_messages(limit: int = 10, max_age_hours: int = 3):
     async with aiosqlite.connect(DB_PATH) as db:
         cursor = await db.execute(
             """
             SELECT role, content
             FROM conversations
+            WHERE timestamp >= datetime('now', ?)
             ORDER BY id DESC
             LIMIT ?
             """,
-            (limit,)
+            (f"-{max_age_hours} hours", limit)
         )
         rows = await cursor.fetchall()
 
