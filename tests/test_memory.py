@@ -77,3 +77,28 @@ def test_unknown_category_is_still_saved(vault, category):
     save_memory(category, "Python", "Ik gebruik Python 3.13")
     note = vault / "JARVIS-Geheugen/Technische-Kennis.md"
     assert "3.13" in note.read_text("utf-8")
+
+
+def test_same_subject_replaces_old_entry(vault):
+    save_memory("techniek", "User's Python version", "3.13")
+    result = save_memory("techniek", "Python version", "Using Python 3.14")
+    text = (vault / "JARVIS-Geheugen/Technische-Kennis.md").read_text("utf-8")
+    assert "3.14" in text and "3.13" not in text
+    assert "3.13" in result  # het model krijgt de oude inhoud terug
+    assert any("3.13" in p.read_text("utf-8")
+               for p in (vault / ".backups").rglob("*.md"))
+
+
+def test_replace_cleans_other_category_and_knowledge_note(vault):
+    save_memory("voorkeuren", "Python version", "Ik gebruik Python 3.13")
+    save_memory("techniek", "Python version", "Ik gebruik Python 3.14")
+    everything = "".join(p.read_text("utf-8")
+                         for p in (vault / "JARVIS-Geheugen").rglob("*.md"))
+    assert "3.14" in everything and "3.13" not in everything
+
+
+def test_other_subject_is_kept(vault):
+    save_memory("techniek", "Python version", "3.14")
+    save_memory("techniek", "Ollama model", "gpt-oss:20b")
+    text = (vault / "JARVIS-Geheugen/Technische-Kennis.md").read_text("utf-8")
+    assert "3.14" in text and "gpt-oss" in text
