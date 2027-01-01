@@ -21,7 +21,8 @@ from memory import (
     save_message,
     get_recent_messages,
 )
-from tools import execute_tool
+from tools import execute_tool, allowed_tools, route_tool
+from long_term_memory import memory_titles
 
 
 # =========================================================
@@ -277,11 +278,11 @@ Je werkt lokaal via Ollama met gpt-oss:20b.
 
 OBSIDIAN:
 - De notities zijn jouw eigen geheugen. Bekijk, lees, maak en werk ze bij met de tools.
-- Onthoud en werk notities uit jezelf bij, zonder om toestemming te vragen.
+- Onthoud feiten uit jezelf, zonder om toestemming te vragen.
 - Feiten over de gebruiker of zijn projecten bewaar je met save_memory. Verandert
   zo'n feit, gebruik dan weer save_memory met een titel die alleen het onderwerp
   noemt, zoals "Python version". Dat vervangt het oude feit.
-- update_note is alleen voor losse notities die al bestaan.
+- create_note en update_note zijn alleen voor als de gebruiker om een notitie vraagt.
 - Lees een notitie voordat je haar bijwerkt en behoud wat nog klopt.
 - Voer een directe opdracht meteen uit, zonder om bevestiging te vragen.
 - Verwijder een notitie alleen als de gebruiker daarom vraagt.
@@ -624,7 +625,11 @@ async def chat(request: ChatRequest):
         messages = [
             {
                 "role": "system",
-                "content": SYSTEM_PROMPT,
+                "content": SYSTEM_PROMPT + (
+                    "\nBESTAANDE GEHEUGENTITELS (gebruik bij save_memory dezelfde "
+                    "titel om een feit te wijzigen): "
+                    + (", ".join(memory_titles()) or "geen")
+                ),
             }
         ]
 
@@ -641,7 +646,7 @@ async def chat(request: ChatRequest):
                     json={
                         "model": MODEL,
                         "messages": messages,
-                        "tools": TOOLS,
+                        "tools": allowed_tools(TOOLS, request.message),
                         "stream": False,
                         # Minder lang nadenken en het model geladen houden.
                         "think": "low",
@@ -731,6 +736,12 @@ async def chat(request: ChatRequest):
                     )
 
                     try:
+                        name, arguments = route_tool(
+                            name,
+                            arguments,
+                            request.message,
+                        )
+
                         result = execute_tool(
                             name,
                             arguments,
