@@ -319,10 +319,9 @@ def save_memory(
     title = str(title).strip()
     content = str(content).strip()
 
+    # Het model verzint soms eigen categorieën; dan gaat er niets verloren.
     if category not in MEMORY_FILES:
-        raise ValueError(
-            f"Onbekende geheugencategorie: {category}"
-        )
+        category = "techniek"
 
     if not title or not content:
         raise ValueError(
