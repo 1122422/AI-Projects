@@ -18,3 +18,8 @@ def test_delete_needs_request(vault):
         with pytest.raises(PermissionError):
             execute_tool("delete_note", {"name": "a"}, message)
     assert list_notes() == ["a.md"]
+
+
+def test_update_missing_note_points_to_save_memory(vault):
+    with pytest.raises(FileNotFoundError, match="save_memory"):
+        execute_tool("update_note", {"name": "Python Version", "content": "3.13"})

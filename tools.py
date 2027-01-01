@@ -41,10 +41,16 @@ def execute_tool(tool_name: str, arguments: dict, user_message: str = ""):
         )
 
     if tool_name == "update_note":
-        return update_note(
-            arguments["name"],
-            arguments["content"]
-        )
+        try:
+            return update_note(
+                arguments["name"],
+                arguments["content"]
+            )
+        except FileNotFoundError as error:
+            raise FileNotFoundError(
+                f"{error}. Gaat het om een feit om te onthouden, "
+                "gebruik dan save_memory."
+            ) from error
 
     if tool_name == "delete_note":
         if not may_delete(user_message):
