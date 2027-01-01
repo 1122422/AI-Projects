@@ -34,6 +34,8 @@ Spraakassistent: desktop (PySide6) en webinterface, FastAPI-backend `jarvis.py`,
 
 - 1-1-2027: op branch `english-jarvis` luistert en praat JARVIS alleen Engels, zie [[JARVIS Verbeterplan]].
 
+- JARVIS kan online: weer (Open-Meteo), nieuws (BBC) en zoeken (DuckDuckGo). Zoekvragen verlaten dus de pc.
+
 ## Hoe er getest is
 - Kopie op Linux (Python 3.12, FastAPI 0.170.8), tijdelijke vault, nagebootst Ollama en microfoonstream.
 - Niet getest: Beats, echte spraakherkenning, Ollama, Piper-stem, webinterface.

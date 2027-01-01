@@ -40,6 +40,8 @@ Terug: [[JARVIS]] · Details: [[JARVIS Fouten]], [[JARVIS Risico's]]
 - [x] Uitspraak van afkortingen, symbolen en bestandsnamen; Nederlandse titels worden vertaald (`translate.py`)
 - [x] Nieuws (BBC) en thuisplaats uit het geheugen voor het weer
 - [ ] Op de pc nagaan of de begroeting nu vanaf het eerste woord te horen is
+- [x] Internet zoeken en pagina's lezen (`websearch.py`, DuckDuckGo); na webtekst niets opslaan zonder dat Jamie erom vraagt
+- [ ] Zoeken testen op de pc
 - [ ] Daarna samenvoegen met `main`
 - [ ] Later: per zin voorlezen (sneller eerste geluid), "one moment, sir" bij traag werk, timers
 

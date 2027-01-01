@@ -10,6 +10,7 @@ from obsidian import (
     may_delete,
 )
 from extras import get_briefing, get_news, get_weather
+from websearch import read_page, web_search
 from long_term_memory import (
     save_memory,
     search_memory,
@@ -65,6 +66,32 @@ def route_tool(tool_name: str, arguments: dict, message: str):
     }
 
 
+# Deze tools halen tekst van internet binnen.
+WEB_TOOLS = {"web_search", "read_page", "get_news"}
+
+# Deze tools wijzigen iets op de pc.
+WRITE_TOOLS = {
+    "create_note", "update_note", "delete_note", "save_memory",
+    "create_project", "update_project_status", "add_task", "update_task_status",
+}
+
+
+def may_write_after_web(message: str) -> bool:
+    """Na een webpagina alleen opslaan als de gebruiker daar zelf om vroeg."""
+    return bool(re.search(
+        r"\b(save|remember|note|notes|write|add|task|project|memory|delete|remove|"
+        r"mark|update|create|onthoud|notitie|bewaar)\b",
+        message, re.IGNORECASE,
+    ))
+
+
+def tools_after_web(tools: list, message: str) -> list:
+    if may_write_after_web(message):
+        return tools
+
+    return [t for t in tools if t["function"]["name"] not in WRITE_TOOLS]
+
+
 def execute_tool(tool_name: str, arguments: dict, user_message: str = ""):
     """Voer een toegestane JARVIS-tool uit."""
 
@@ -76,6 +103,12 @@ def execute_tool(tool_name: str, arguments: dict, user_message: str = ""):
 
     if tool_name == "get_briefing":
         return get_briefing()
+
+    if tool_name == "web_search":
+        return web_search(arguments["query"])
+
+    if tool_name == "read_page":
+        return read_page(arguments["url"])
 
     if tool_name == "get_news":
         return get_news()

@@ -5,7 +5,7 @@ import pytest
 
 import extras
 from persona import build_system_prompt
-from tools import execute_tool
+from tools import execute_tool, tools_after_web
 from voice_effects import clean_for_speech, jarvis_effect
 
 
@@ -85,3 +85,47 @@ def test_news_gives_top_headlines(monkeypatch):
         200, content=xml, request=request))
     news = execute_tool("get_news", {})
     assert [h["title"] for h in news["headlines"]] == [f"Story {n}" for n in range(5)]
+
+
+def test_search_then_only_found_pages_can_be_read(monkeypatch):
+    import sys
+    import types
+    import websearch
+
+    class FakeDDGS:
+        def __init__(self, **kwargs):
+            pass
+
+        def text(self, query, **kwargs):
+            return [{"title": "T", "href": "https://example.org/a", "body": "x" * 900}]
+
+    monkeypatch.setitem(sys.modules, "ddgs", types.SimpleNamespace(DDGS=FakeDDGS))
+    result = execute_tool("web_search", {"query": "jarvis"})
+    assert result["results"][0]["url"] == "https://example.org/a"
+    assert len(result["results"][0]["snippet"]) == 300
+    with pytest.raises(PermissionError):
+        websearch.read_page("https://example.org/other")
+
+
+@pytest.mark.parametrize("url", [
+    "http://127.0.0.1:8000/notes", "http://192.168.1.1/", "http://[::1]/",
+])
+def test_local_addresses_are_refused(url):
+    import websearch
+    with pytest.raises(PermissionError):
+        websearch.check_public(url)
+
+
+def test_web_content_cannot_write_unasked():
+    names = ["save_memory", "create_note", "web_search"]
+    tools = [{"function": {"name": n}} for n in names]
+    left = [t["function"]["name"] for t in tools_after_web(tools, "Who won the race?")]
+    assert left == ["web_search"]
+    assert tools_after_web(tools, "Look it up and save it in a note") == tools
+
+
+def test_page_text_without_scripts():
+    import websearch
+    parser = websearch.TextExtractor()
+    parser.feed("<nav>menu</nav><p>Hello</p><script>bad()</script><p>world</p>")
+    assert parser.parts == ["Hello", "world"]

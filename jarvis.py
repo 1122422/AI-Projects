@@ -26,7 +26,15 @@ from memory import (
     save_message,
     get_recent_messages,
 )
-from tools import execute_tool, allowed_tools, route_tool
+from tools import (
+    execute_tool,
+    allowed_tools,
+    route_tool,
+    tools_after_web,
+    may_write_after_web,
+    WEB_TOOLS,
+    WRITE_TOOLS,
+)
 from long_term_memory import memory_titles
 
 
@@ -78,6 +86,30 @@ TOOLS = [
             "name": "get_briefing",
             "description": "Status report: time, open tasks and system facts.",
             "parameters": {"type": "object", "properties": {}, "required": []},
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "web_search",
+            "description": "Search the internet for current or unknown facts.",
+            "parameters": {
+                "type": "object",
+                "properties": {"query": {"type": "string"}},
+                "required": ["query"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "read_page",
+            "description": "Read the text of a page from a web_search result.",
+            "parameters": {
+                "type": "object",
+                "properties": {"url": {"type": "string"}},
+                "required": ["url"],
+            },
         },
     },
     {
@@ -641,14 +673,20 @@ async def chat(request: ChatRequest):
             timeout=180.0
         ) as client:
 
+            used_web = False
+
             for _ in range(6):
+                offered = allowed_tools(TOOLS, request.message)
+
+                if used_web:
+                    offered = tools_after_web(offered, request.message)
 
                 response = await client.post(
                     OLLAMA_URL,
                     json={
                         "model": MODEL,
                         "messages": messages,
-                        "tools": allowed_tools(TOOLS, request.message),
+                        "tools": offered,
                         "stream": False,
                         # Minder lang nadenken en het model geladen houden.
                         "think": "low",
@@ -720,6 +758,13 @@ async def chat(request: ChatRequest):
                             name,
                         )
 
+                    elif name in WEB_TOOLS:
+                        set_jarvis_status(
+                            "tools",
+                            "Op internet zoeken",
+                            name,
+                        )
+
                     else:
                         set_jarvis_status(
                             "tools",
@@ -743,6 +788,19 @@ async def chat(request: ChatRequest):
                             arguments,
                             request.message,
                         )
+
+                        if (
+                            used_web
+                            and name in WRITE_TOOLS
+                            and not may_write_after_web(request.message)
+                        ):
+                            raise PermissionError(
+                                "Web content cannot cause changes. "
+                                "Ask the user first."
+                            )
+
+                        if name in WEB_TOOLS:
+                            used_web = True
 
                         result = execute_tool(
                             name,
