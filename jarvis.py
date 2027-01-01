@@ -278,6 +278,8 @@ Je werkt lokaal via Ollama met gpt-oss:20b.
 OBSIDIAN:
 - De notities zijn jouw eigen geheugen. Bekijk, lees, maak en werk ze bij met de tools.
 - Onthoud en werk notities uit jezelf bij, zonder om toestemming te vragen.
+- Verandert iets dat al bewaard is, zoek het dan met search_memory en pas die
+  notitie aan met update_note. Gebruik daarvoor niet save_memory.
 - Lees een notitie voordat je haar bijwerkt en behoud wat nog klopt.
 - Voer een directe opdracht meteen uit, zonder om bevestiging te vragen.
 - Verwijder een notitie alleen als de gebruiker daarom vraagt.
@@ -747,7 +749,10 @@ async def chat(request: ChatRequest):
                         )
 
                         result_text = json.dumps(
-                            {"error": str(error)},
+                            {
+                                "error": str(error),
+                                "instructie": "De actie is NIET gelukt. Zeg dat eerlijk.",
+                            },
                             ensure_ascii=False,
                         )
 

@@ -70,3 +70,10 @@ def test_no_links_in_commands(vault, text):
 
 def test_indented_list_item_gets_link():
     assert make_wikilinks("    - Python") == "    - [[Python]]"
+
+
+@pytest.mark.parametrize("category", ["programming", "development", "iets anders"])
+def test_unknown_category_is_still_saved(vault, category):
+    save_memory(category, "Python", "Ik gebruik Python 3.13")
+    note = vault / "JARVIS-Geheugen/Technische-Kennis.md"
+    assert "3.13" in note.read_text("utf-8")
