@@ -232,6 +232,8 @@ ENTRY_HEADER = re.compile(r"^## (.*)\n\*Opgeslagen: .*\*$", re.MULTILINE)
 def subject(title: str) -> set:
     words = re.findall(r"\w+", re.sub(r"['’]s\b", "", title.casefold()))
 
+    words = ["version" if word == "versie" else word for word in words]
+
     return set(words) - TITLE_NOISE
 
 

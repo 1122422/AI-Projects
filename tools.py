@@ -1,4 +1,6 @@
 
+import re
+
 from obsidian import (
     list_notes,
     read_note,
@@ -22,6 +24,44 @@ from project_manager import (
     list_tasks,
     update_task_status,
 )
+
+
+NOTE_TOOLS = ("create_note", "update_note")
+MEMORY_FILE_NAMES = ("projecten", "technische-kennis", "werkvoorkeuren")
+
+
+def mentions_note(message: str) -> bool:
+    return bool(re.search(r"\b(\w*notitie\w*|notes?)\b", message, re.IGNORECASE))
+
+
+def allowed_tools(tools: list, message: str) -> list:
+    """Notities schrijven kan alleen als de gebruiker over een notitie praat."""
+    if mentions_note(message):
+        return tools
+
+    return [
+        tool for tool in tools
+        if tool["function"]["name"] not in NOTE_TOOLS
+    ]
+
+
+def route_tool(tool_name: str, arguments: dict, message: str):
+    """Maakt het model van een feit toch een notitie, bewaar het dan als feit."""
+    if tool_name not in NOTE_TOOLS or mentions_note(message):
+        return tool_name, arguments
+
+    name = str(arguments.get("name", "")).replace("\\", "/")
+    title = name.split("/")[-1].removesuffix(".md")
+
+    # Een heel geheugenbestand nooit als los feit opslaan.
+    if is_memory_file(name) or title.casefold() in MEMORY_FILE_NAMES:
+        return tool_name, arguments
+
+    return "save_memory", {
+        "category": "techniek",
+        "title": re.sub(r"(?<=[a-z])(?=[A-Z])|[_-]+", " ", title),
+        "content": arguments.get("content", ""),
+    }
 
 
 def execute_tool(tool_name: str, arguments: dict, user_message: str = ""):
