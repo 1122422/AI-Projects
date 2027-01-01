@@ -7,7 +7,12 @@ from obsidian import (
     delete_note,
     may_delete,
 )
-from long_term_memory import save_memory, search_memory
+from long_term_memory import (
+    save_memory,
+    search_memory,
+    memory_titles,
+    is_memory_file,
+)
 
 from project_manager import (
     create_project,
@@ -41,16 +46,21 @@ def execute_tool(tool_name: str, arguments: dict, user_message: str = ""):
         )
 
     if tool_name == "update_note":
+        hint = (
+            "Feiten wijzig je met save_memory, met dezelfde titel als nu. "
+            f"Bestaande titels: {', '.join(memory_titles()) or 'geen'}."
+        )
+
+        if is_memory_file(str(arguments["name"])):
+            raise PermissionError(f"Dit is een geheugenbestand. {hint}")
+
         try:
             return update_note(
                 arguments["name"],
                 arguments["content"]
             )
         except FileNotFoundError as error:
-            raise FileNotFoundError(
-                f"{error}. Gaat het om een feit om te onthouden, "
-                "gebruik dan save_memory."
-            ) from error
+            raise FileNotFoundError(f"{error}. {hint}") from error
 
     if tool_name == "delete_note":
         if not may_delete(user_message):

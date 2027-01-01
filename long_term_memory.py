@@ -251,6 +251,25 @@ def split_subject(text: str, title: str):
     return kept, removed
 
 
+def memory_titles() -> list:
+    """Alle titels die nu in het geheugen staan."""
+    titles = []
+
+    for relative_path in MEMORY_FILES.values():
+        path = safe_path(relative_path)
+
+        if path.is_file():
+            titles += ENTRY_HEADER.findall(path.read_text(encoding="utf-8"))
+
+    return titles
+
+
+def is_memory_file(name: str) -> bool:
+    first_part = name.replace("\\", "/").lstrip("./").split("/")[0]
+
+    return first_part.casefold() == "jarvis-geheugen"
+
+
 def forget_in_knowledge_notes(old_content: str):
     """Haal een verouderde aantekening ook uit de kennisnotities."""
     for topic in TOPICS:
