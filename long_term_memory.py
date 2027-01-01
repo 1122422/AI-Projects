@@ -220,6 +220,58 @@ def has_entry(existing: str, header: str, content: str) -> bool:
     return comparable(content) in (comparable(entry) for entry in entries)
 
 
+# Woorden die niets zeggen over het onderwerp van een titel.
+TITLE_NOISE = {
+    "user", "gebruiker", "jamie", "mijn", "my", "the", "de", "het",
+    "een", "a", "an", "current", "huidige", "used", "gebruikte",
+}
+
+ENTRY_HEADER = re.compile(r"^## (.*)\n\*Opgeslagen: .*\*$", re.MULTILINE)
+
+
+def subject(title: str) -> set:
+    words = re.findall(r"\w+", re.sub(r"['’]s\b", "", title.casefold()))
+
+    return set(words) - TITLE_NOISE
+
+
+def split_subject(text: str, title: str):
+    """Haal vermeldingen over hetzelfde onderwerp uit een geheugenbestand."""
+    headers = list(ENTRY_HEADER.finditer(text))
+    ends = [header.start() for header in headers[1:]] + [len(text)]
+    kept = text[:headers[0].start()] if headers else text
+    removed = []
+
+    for header, end in zip(headers, ends):
+        if subject(title) and subject(header.group(1)) == subject(title):
+            removed.append(text[header.end():end].strip())
+        else:
+            kept += text[header.start():end]
+
+    return kept, removed
+
+
+def forget_in_knowledge_notes(old_content: str):
+    """Haal een verouderde aantekening ook uit de kennisnotities."""
+    for topic in TOPICS:
+        outdated = extract_topic_content(old_content, topic)
+        path = safe_path(f"{KNOWLEDGE_FOLDER}/{topic}.md")
+
+        if not outdated or not path.is_file():
+            continue
+
+        existing = path.read_text(encoding="utf-8")
+        blocks = re.split(r"(?m)^(?=### Bijgewerkt: )", existing)
+        kept = blocks[:1] + [
+            block for block in blocks[1:]
+            if comparable(block.split("\n", 1)[1]) != comparable(outdated)
+        ]
+
+        if len(kept) != len(blocks):
+            backup_note(path)
+            path.write_text("".join(kept), encoding="utf-8")
+
+
 # ============================================================
 # KENNISNOTITIES
 # ============================================================
@@ -346,6 +398,33 @@ def save_memory(
     linked_content = make_wikilinks(content)
     existing = path.read_text(encoding="utf-8")
 
+    # Een nieuw feit over hetzelfde onderwerp vervangt het oude,
+    # ook als het eerder in een andere categorie stond.
+    replaced = []
+
+    for other_path in MEMORY_FILES.values():
+        other = safe_path(other_path)
+
+        if not other.is_file():
+            continue
+
+        text = other.read_text(encoding="utf-8")
+        kept, removed = split_subject(text, title)
+        removed = [
+            old for old in removed
+            if comparable(old) != comparable(linked_content)
+        ]
+
+        if removed:
+            backup_note(other)
+            other.write_text(kept, encoding="utf-8")
+            replaced += removed
+
+    existing = path.read_text(encoding="utf-8")
+
+    for old in replaced:
+        forget_in_knowledge_notes(old)
+
     # Voorkom dubbele informatie in het hoofdbestand.
     if has_entry(existing, r"^## .*\n\*Opgeslagen: .*\*$", linked_content):
         return (
@@ -389,6 +468,12 @@ def save_memory(
         updated_notes.append(result)
 
     result_text = " ".join(updated_notes)
+
+    if replaced:
+        result_text += (
+            " Vervangen, de oude inhoud was: " + " | ".join(replaced)
+            + ". Staat daar iets in dat nog klopt, bewaar dat dan opnieuw."
+        )
 
     return (
         f"Geheugen opgeslagen in {relative_path}. "
