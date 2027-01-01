@@ -147,8 +147,8 @@ function switchLanguage(language) {
     updateLanguageUI();
 
     const confirmation = language === "en-US"
-        ? "Of course. I will speak English from now on."
-        : "Natuurlijk. Ik spreek vanaf nu Nederlands.";
+        ? "Of course, sir. I will speak English from now on."
+        : "Natuurlijk, meneer. Ik spreek vanaf nu Nederlands.";
 
     speakText(confirmation);
 }
@@ -289,7 +289,7 @@ function handleVoiceCommand(text) {
     ) {
         currentLanguage = "en-US";
         updateLanguageUI();
-        speakText("Of course. I will speak English from now on.");
+        speakText("Of course, sir. I will speak English from now on.");
         return true;
     }
 
@@ -304,7 +304,7 @@ function handleVoiceCommand(text) {
     ) {
         currentLanguage = "nl-NL";
         updateLanguageUI();
-        speakText("Natuurlijk. Ik spreek vanaf nu Nederlands.");
+        speakText("Natuurlijk, meneer. Ik spreek vanaf nu Nederlands.");
         return true;
     }
 

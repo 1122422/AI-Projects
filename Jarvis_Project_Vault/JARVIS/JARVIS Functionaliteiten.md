@@ -20,3 +20,4 @@ Terug: [[JARVIS]] · Stand van 30-12-2026, aangevuld op 31-12
 | Zijbalk (Dashboard, Chat, Projecten, enz.) | Knoppen doen niets |
 | Toestemming vragen | Ontbreekt |
 | Logging, tests, `requirements.txt` | Niet gezien |
+| Persoonlijkheid als in de films ("meneer"/"sir", droge humor) | Sinds 1-1-2027 op branch `jarvis-persona`; nog niet getest op de pc. Ingesteld in `SYSTEM_PROMPT` (`jarvis.py`) |
