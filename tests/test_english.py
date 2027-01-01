@@ -57,6 +57,7 @@ def test_weather_needs_city(monkeypatch):
     ("Running gpt-oss:20b -> €12.50", "Running GPT O S S 20 B to 12 euros 50"),
     ("Go to www.google.com.", "Go to the link on your screen."),
     ("Python 3.13 and Node.js", "Python 3.13 and Node JS"),
+    ("A 23\u2011km\u2011hour wind.", "A 23 kilometres per hour wind."),
 ])
 def test_written_forms_are_spoken_naturally(written, spoken):
     assert clean_for_speech(written) == spoken
@@ -71,3 +72,16 @@ def test_greeting_translates_or_leaves_out_title(db, monkeypatch):
     assert extras.greeting(noon).endswith("first on the list is Build speech recognition.")
     monkeypatch.setattr(extras, "to_english", lambda title: None)
     assert extras.greeting(noon).endswith("You have one open task.")
+
+
+def test_news_gives_top_headlines(monkeypatch):
+    items = "".join(
+        f"<item><title>Story {n}</title><description>About {n}</description></item>"
+        for n in range(8)
+    )
+    xml = f"<rss><channel>{items}</channel></rss>".encode()
+    request = extras.httpx.Request("GET", extras.NEWS_FEED)
+    monkeypatch.setattr(extras.httpx, "get", lambda *a, **k: extras.httpx.Response(
+        200, content=xml, request=request))
+    news = execute_tool("get_news", {})
+    assert [h["title"] for h in news["headlines"]] == [f"Story {n}" for n in range(5)]

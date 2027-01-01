@@ -56,7 +56,7 @@ from reactor import ReactorWidget
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
-from config import ENGLISH_ONLY
+from config import ENGLISH_ONLY, GREETING
 
 
 API = "http://127.0.0.1:8000"
@@ -386,6 +386,10 @@ class JarvisWindow(QMainWindow):
         self.stt_request_active = False
         self.speech_reply = None
         self.greeted = False
+        # Microfoon pas openen na de begroeting: anders schakelt een Bluetooth-
+        # hoofdtelefoon net om en valt het eerste deel van de zin weg.
+        self.greeting_pending = GREETING
+        self.lead_seconds = 1.2
 
         self.network = QNetworkAccessManager(self)
 
@@ -1015,6 +1019,7 @@ class JarvisWindow(QMainWindow):
         ok = reply.error() == QNetworkReply.NetworkError.NoError
         raw = bytes(reply.readAll()) if ok else b""
         reply.deleteLater()
+        self.greeting_pending = False
 
         # Niet door een lopende vraag heen praten.
         if not raw or self.waiting_for_reply or self.stt_request_active:
@@ -1029,6 +1034,8 @@ class JarvisWindow(QMainWindow):
 
         if self.voice_enabled:
             self.stop_listening()
+            # Eerste geluid na het starten: Bluetooth meer tijd geven.
+            self.lead_seconds = 3.0
             self.request_speech(answer)
 
     # =====================================================
@@ -1111,6 +1118,7 @@ class JarvisWindow(QMainWindow):
 
         busy = (
             not self.mic_enabled
+            or self.greeting_pending
             or self.waiting_for_reply
             or self.stt_request_active
             or self.speech_reply is not None   # spraak onderweg
@@ -1443,8 +1451,9 @@ class JarvisWindow(QMainWindow):
                 )
 
                 silence_frames = int(
-                    wav.getframerate() * 1.2
+                    wav.getframerate() * self.lead_seconds
                 )
+                self.lead_seconds = 1.2
 
                 silence_size = (
                     silence_frames

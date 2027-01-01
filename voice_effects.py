@@ -22,6 +22,7 @@ REPLACEMENTS = [
     (r"\bapprox\.", "approximately"),
     (r"°\s*C\b", " degrees Celsius"),
     (r"°", " degrees"),
+    (r"(?<=\d)[ -]?km(?:/h|[ -](?:per[ -])?h(?:ou)?r)\b", " kilometres per hour"),
     (r"\bkm/h\b", "kilometres per hour"),
     (r"(?<=\d)\s*TB\b", " terabytes"),
     (r"(?<=\d)\s*GB\b", " gigabytes"),
@@ -62,6 +63,9 @@ def spoken_time(match: re.Match) -> str:
 
 def clean_for_speech(text: str) -> str:
     """Maak van geschreven tekst iets wat je hardop zou zeggen."""
+    # Het model gebruikt soms bijzondere streepjes en spaties.
+    text = re.sub(r"[\u2010\u2011]", "-", text)
+    text = re.sub(r"[\u00a0\u202f]", " ", text)
     text = re.sub(r"```.*?```", " The code is on your screen. ", text, flags=re.DOTALL)
     text = re.sub(r"\[([^\]]+)\]\(https?://[^)]+\)", r"\1", text)
     text = re.sub(r"(?:https?://|www\.)\S+?(?=[.,;:!?]?(?:\s|$))", "the link on your screen", text)

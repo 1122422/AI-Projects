@@ -30,7 +30,7 @@ def to_english(title: str) -> str | None:
                 "think": "low",
                 "keep_alive": "30m",
             },
-            timeout=60,
+            timeout=20,
         )
         response.raise_for_status()
         result = response.json()["message"]["content"].strip().strip('"').rstrip(".")

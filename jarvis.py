@@ -83,6 +83,14 @@ TOOLS = [
     {
         "type": "function",
         "function": {
+            "name": "get_news",
+            "description": "Latest world news headlines from BBC News.",
+            "parameters": {"type": "object", "properties": {}, "required": []},
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "get_weather",
             "description": "Current weather for a city.",
             "parameters": {

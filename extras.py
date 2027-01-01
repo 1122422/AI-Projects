@@ -4,6 +4,8 @@ import random
 import shutil
 from datetime import datetime
 
+from xml.etree import ElementTree
+
 import httpx
 
 from config import WEATHER_CITY
@@ -82,7 +84,10 @@ def get_weather(city: str = "") -> dict:
     city = (city or WEATHER_CITY).strip()
 
     if not city:
-        raise ValueError("No city known. Ask the user which city.")
+        raise ValueError(
+            "No city given. Use search_memory for the home location; "
+            "if there is none, ask the user which city."
+        )
 
     found = httpx.get(
         "https://geocoding-api.open-meteo.com/v1/search",
@@ -109,7 +114,31 @@ def get_weather(city: str = "") -> dict:
 
     return {
         "city": places[0]["name"],
+        "country": places[0].get("country"),
         "temperature_c": current["temperature_2m"],
         "conditions": WEATHER_CODES.get(current["weather_code"], "unknown"),
         "wind_kmh": current["wind_speed_10m"],
     }
+
+
+NEWS_FEED = "https://feeds.bbci.co.uk/news/world/rss.xml"
+
+
+def get_news() -> dict:
+    """De bovenste koppen van BBC World."""
+    response = httpx.get(NEWS_FEED, timeout=6, follow_redirects=True)
+    response.raise_for_status()
+    items = ElementTree.fromstring(response.content).findall("./channel/item")
+
+    headlines = [
+        {
+            "title": item.findtext("title", "").strip(),
+            "summary": item.findtext("description", "").strip(),
+        }
+        for item in items[:5]
+    ]
+
+    if not headlines:
+        raise ValueError("The news feed returned no headlines.")
+
+    return {"source": "BBC News", "headlines": headlines}

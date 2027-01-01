@@ -38,6 +38,8 @@ Terug: [[JARVIS]] · Details: [[JARVIS Fouten]], [[JARVIS Risico's]]
 - [x] Gesprekgeschiedenis alleen van de laatste 3 uur
 - [ ] Testen op de pc: stem, begroeting, "brief me", weer
 - [x] Uitspraak van afkortingen, symbolen en bestandsnamen; Nederlandse titels worden vertaald (`translate.py`)
+- [x] Nieuws (BBC) en thuisplaats uit het geheugen voor het weer
+- [ ] Op de pc nagaan of de begroeting nu vanaf het eerste woord te horen is
 - [ ] Daarna samenvoegen met `main`
 - [ ] Later: per zin voorlezen (sneller eerste geluid), "one moment, sir" bij traag werk, timers
 
