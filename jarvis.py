@@ -634,7 +634,7 @@ async def chat(request: ChatRequest):
             timeout=180.0
         ) as client:
 
-            for _ in range(4):
+            for _ in range(6):
 
                 response = await client.post(
                     OLLAMA_URL,
