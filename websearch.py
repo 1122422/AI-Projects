@@ -39,6 +39,25 @@ def web_search(query: str) -> dict:
     return {"results": results}
 
 
+def news_search(topic: str) -> list:
+    """Nieuwsberichten van allerlei sites over een onderwerp of land."""
+    from ddgs import DDGS
+
+    headlines = [
+        {
+            "title": item.get("title", ""),
+            "source": item.get("source", ""),
+            "date": str(item.get("date", ""))[:10],
+            "summary": item.get("body", "")[:200],
+            "url": item.get("url", ""),
+        }
+        for item in DDGS(timeout=8).news(topic, max_results=8, timelimit="w")
+    ]
+
+    _found_urls.update(item["url"] for item in headlines)
+    return headlines
+
+
 def check_public(url: str) -> None:
     """Weiger alles wat naar deze pc of het thuisnetwerk wijst."""
     parts = urlsplit(url)

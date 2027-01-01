@@ -111,7 +111,7 @@ def execute_tool(tool_name: str, arguments: dict, user_message: str = ""):
         return read_page(arguments["url"])
 
     if tool_name == "get_news":
-        return get_news()
+        return get_news(arguments.get("topic", ""))
 
     if tool_name == "get_weather":
         return get_weather(arguments.get("city", ""))

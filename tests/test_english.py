@@ -129,3 +129,23 @@ def test_page_text_without_scripts():
     parser = websearch.TextExtractor()
     parser.feed("<nav>menu</nav><p>Hello</p><script>bad()</script><p>world</p>")
     assert parser.parts == ["Hello", "world"]
+
+
+def test_news_about_a_topic_uses_many_sites(monkeypatch):
+    import sys
+    import types
+    import websearch
+
+    class FakeDDGS:
+        def __init__(self, **kwargs):
+            pass
+
+        def news(self, query, **kwargs):
+            assert query == "Netherlands"
+            return [{"title": "T", "source": "NL Times", "url": "https://example.org/n",
+                     "date": "2027-01-01T10:00:00", "body": "B"}]
+
+    monkeypatch.setitem(sys.modules, "ddgs", types.SimpleNamespace(DDGS=FakeDDGS))
+    news = execute_tool("get_news", {"topic": "Netherlands"})
+    assert news["headlines"][0]["source"] == "NL Times"
+    assert "https://example.org/n" in websearch._found_urls

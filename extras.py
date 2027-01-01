@@ -12,6 +12,7 @@ from config import WEATHER_CITY
 from long_term_memory import memory_titles
 from project_manager import list_tasks
 from translate import to_english
+from websearch import news_search
 
 # Weercodes van Open-Meteo (WMO).
 WEATHER_CODES = {
@@ -124,8 +125,18 @@ def get_weather(city: str = "") -> dict:
 NEWS_FEED = "https://feeds.bbci.co.uk/news/world/rss.xml"
 
 
-def get_news() -> dict:
-    """De bovenste koppen van BBC World."""
+def get_news(topic: str = "") -> dict:
+    """Nieuws over een onderwerp van allerlei sites; zonder onderwerp BBC World."""
+    topic = str(topic).strip()
+
+    if topic:
+        headlines = news_search(topic)
+
+        if not headlines:
+            raise ValueError(f"No recent news found about {topic}.")
+
+        return {"topic": topic, "headlines": headlines}
+
     response = httpx.get(NEWS_FEED, timeout=6, follow_redirects=True)
     response.raise_for_status()
     items = ElementTree.fromstring(response.content).findall("./channel/item")

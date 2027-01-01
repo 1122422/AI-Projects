@@ -116,8 +116,15 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "get_news",
-            "description": "Latest world news headlines from BBC News.",
-            "parameters": {"type": "object", "properties": {}, "required": []},
+            "description": (
+                "Recent news from many news sites. Give a topic for a country, "
+                "person or subject; leave it out for world headlines."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {"topic": {"type": "string"}},
+                "required": [],
+            },
         },
     },
     {
