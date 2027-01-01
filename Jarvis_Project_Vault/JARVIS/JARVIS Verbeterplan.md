@@ -21,7 +21,7 @@ Terug: [[JARVIS]] · Details: [[JARVIS Fouten]], [[JARVIS Risico's]]
 - [ ] **2 Vrij geheugen** (besloten 31-12): JARVIS maakt en wijzigt zelf notities in `JARVIS-Memory`, bewaart oude versies, verwijdert alleen op verzoek. Projecten en taken zonder vragen. Plan: `docs/superpowers/plans/2026-12-31-vrij-geheugen.md`, branch `vrij-geheugen`
   - [x] Gebouwd op de branch (1-1-2027), tests slagen
   - [x] Samengevoegd met `main` (1-1-2027, commit `b1f73a7`)
-  - [ ] Testen op de pc met Ollama
+  - [ ] Testen op de pc met Ollama. *1-1: notitie maken, lezen en verwijderen werkt. Onthouden mislukte door een onbekende categorie; opgelost in `main` (`61f88d6`), opnieuw te testen.*
   - [ ] Later: bevestigingsknop, samen met de eerste functie voor bestanden of pc-bediening; alleen bij acties die JARVIS zelf bedenkt, niet bij een directe opdracht
 - [ ] **3 Geheugenbugs:** geen links in URL's en code, dubbelcontrole per vermelding, zoeken op hele woorden (`long_term_memory.py`, `project_manager.py`). *Opgelost en in `main` (1-1-2027); nog niet getest op de pc.*
   - [ ] Keuze maken: de microfoon staat altijd aan, dus een zin van iemand anders kan als opdracht tellen. Bijvoorbeeld: spraak telt alleen met "JARVIS" erin
